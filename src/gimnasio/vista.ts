@@ -6,11 +6,15 @@ import { cuotasPorCobrar } from "./cuotas";
 import { fechaLarga, mesDe } from "./fechas";
 import { redactarMensaje } from "./mensaje";
 import { rankingDelMes } from "./ranking";
-import { radarDeBajas } from "./riesgo";
+import { escenarios as escenariosRiesgo, radarDeBajas } from "./riesgo";
 import { modoDemo } from "./seguridad";
 import { iaActiva } from "@/integraciones/ia";
 import { mercadoPagoActivo } from "@/integraciones/mercadopago";
 import { whatsappActivo } from "@/integraciones/whatsapp";
+import type { Socio } from "./tipos";
+
+/** Plan del socio; si su plan ya no existe, se renueva con el primero. */
+const planDe = (s: Socio) => planes.find((p) => p.id === s.planId) ?? planes[0];
 
 export function panel() {
   const { hoy, socios, visitas } = almacen.estado();
@@ -28,6 +32,8 @@ export function panel() {
       vencimiento: s.vencimiento,
       ultimoContacto: almacen.ultimoContacto(s.id) ?? null,
       permiso,
+      // Antes y después: cuánto bajaría el riesgo si hace lo que le propone el mensaje.
+      escenarios: conRiesgo ? escenariosRiesgo(s, visitas.get(s.id) ?? [], hoy, planDe(s)) : [],
       // En modo demo el enlace no lleva número: así nunca se escribe a un teléfono real por error.
       mensaje: conRiesgo && permiso.ok ? redactarMensaje(s, ev, { remitente, conNumero: !modoDemo() }) : null,
     };

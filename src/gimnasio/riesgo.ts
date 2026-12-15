@@ -4,9 +4,10 @@
  * ("sin datos") en lugar de adivinar. Cada punto del resultado se explica con una señal legible.
  */
 import { estadoCuota } from "./acceso";
+import { renovar } from "./cuotas";
 import { riesgo as cfg } from "./config";
 import { type Dia, diasEntre, sumarDias } from "./fechas";
-import type { Socio } from "./tipos";
+import type { Plan, Socio } from "./tipos";
 
 export type IdSenal = "ausencia" | "caida_ritmo" | "cuota_vencida" | "renovacion_cercana" | "sin_arranque";
 export type Senal = { id: IdSenal; texto: string; puntos: number };
@@ -115,4 +116,49 @@ export function evaluarSocio(socio: Socio, diasVisita: Dia[], hoy: Dia): Evaluac
 /** Evalúa a todos y ordena: primero los de más riesgo. */
 export function radarDeBajas(socios: Socio[], visitasPorSocio: Map<string, Dia[]>, hoy: Dia): Evaluacion[] {
   return socios.map((s) => evaluarSocio(s, visitasPorSocio.get(s.id) ?? [], hoy)).sort((a, b) => b.score - a.score || a.socioId.localeCompare(b.socioId));
+}
+
+export type IdEscenario = "vuelve" | "renueva" | "vuelve_y_renueva";
+export type Escenario = {
+  id: IdEscenario;
+  texto: string;
+  /** Riesgo que quedaría, calculado con el mismo motor. */
+  score: number;
+  nivel: NivelRiesgo;
+  /** Señales de hoy que dejarían de estar. */
+  quita: IdSenal[];
+};
+
+const SENALES_ASISTENCIA: IdSenal[] = ["ausencia", "caida_ritmo", "sin_arranque"];
+const SENALES_CUOTA: IdSenal[] = ["cuota_vencida", "renovacion_cercana"];
+
+/**
+ * Antes y después: cuánto bajaría el riesgo de un socio si hace lo que el mensaje le propone.
+ * No es una predicción de lo que hará: es el mismo motor aplicado a un dato hipotético
+ * (que venga hoy, que renueve hoy su plan), así cada cifra se puede explicar.
+ * Solo se proponen los escenarios que tocan alguna de sus señales actuales.
+ */
+export function escenarios(socio: Socio, diasVisita: Dia[], hoy: Dia, plan: Plan): Escenario[] {
+  const actual = evaluarSocio(socio, diasVisita, hoy);
+  if (actual.nivel === "sin_datos" || actual.nivel === "congelado" || actual.senales.length === 0) return [];
+  const ids = actual.senales.map((s) => s.id);
+  const porAsistencia = ids.some((id) => SENALES_ASISTENCIA.includes(id));
+  const porCuota = ids.some((id) => SENALES_CUOTA.includes(id));
+
+  const conVisita = [...diasVisita, hoy];
+  const renovado = renovar(socio, plan, hoy);
+  const candidatos: { id: IdEscenario; texto: string; ev: Evaluacion; aplica: boolean }[] = [
+    { id: "vuelve", texto: "Si vuelve a entrenar hoy", ev: evaluarSocio(socio, conVisita, hoy), aplica: porAsistencia },
+    { id: "renueva", texto: "Si renueva la cuota hoy", ev: evaluarSocio(renovado, diasVisita, hoy), aplica: porCuota },
+    { id: "vuelve_y_renueva", texto: "Si vuelve y renueva hoy", ev: evaluarSocio(renovado, conVisita, hoy), aplica: porAsistencia && porCuota },
+  ];
+  return candidatos
+    .filter((c) => c.aplica && c.ev.score < actual.score)
+    .map((c) => ({
+      id: c.id,
+      texto: c.texto,
+      score: c.ev.score,
+      nivel: c.ev.nivel,
+      quita: ids.filter((id) => !c.ev.senales.some((s) => s.id === id)),
+    }));
 }
