@@ -39,3 +39,35 @@ Si no hay respuesta en 7 días, como mucho un recordatorio breve; después, nada
 | 50-60 s | Ranking del mes y una rutina generada | «Ranking por constancia y rutinas en un segundo. GymOS, de la Fábrica.» |
 
 Es el mismo guion del README.
+
+## Piloto de 7 días
+
+Oferta de cierre para quien respondió y vio la demo: probarlo una semana con su negocio real antes de decidir.
+Se ofrece en la segunda conversación, nunca en el primer mensaje.
+
+**Reglas comunes**
+- Día 0 (30 minutos con el dueño): se acuerdan **una sola cosa que medir**, cómo está hoy y **qué cifra decide si
+  sigue**. Se apunta antes de empezar; si no hay datos de partida, se dice y se mide desde cero.
+- Mensajes a clientes del negocio: siempre uno a uno, revisados y enviados a mano por una persona.
+- Día 7 (20 minutos): se miran los números juntos. Si se alcanzó la cifra, se pasa al presupuesto en PDF (fase 5).
+  Si no, se termina sin compromiso: se entregan sus datos exportados y se borran de la demo.
+- Límite de preparación por parte de Jorge: [HORAS_MAX_PILOTO] h. Precio del piloto: [PRECIO_PILOTO]
+  (gratis o descontado del presupuesto si sigue).
+
+**Qué se prueba**: el radar de bajas y las cuotas vencidas con los socios reales. El acceso con QR queda fuera del piloto
+(necesita instalar un lector y que cada socio inicie sesión).
+
+| Qué se mide | Cifra que decide (ejemplo, se ajusta el día 0) |
+|---|---|
+| Socios en riesgo detectados y contactados uno a uno | todos los que el dueño apruebe |
+| Socios contactados que vuelven a entrenar en la semana | 3 o más |
+| Cuotas vencidas cobradas tras el aviso | 20 % o más del importe vencido |
+
+Texto para ofrecerlo:
+
+> Si te parece, lo probamos 7 días con tus socios: me pasas la asistencia de las últimas 8 semanas y la lista de cuotas,
+> y GymOS te marca quién está empezando a faltar y te deja listo el mensaje para cada uno. Al final de la semana vemos
+> cuántos volvieron y decides.
+
+**Antes de ofrecerlo (interno)**: importar asistencias y cuotas desde una hoja de cálculo y guardarlas en Supabase.
+Sin al menos 4 semanas de historial por socio, el radar dice «sin datos»: avisar al dueño el día 0.
