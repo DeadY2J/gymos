@@ -372,6 +372,12 @@ function FilaSocio({ r, abierto, recien, onAbrir, onEnviado, onPlantilla }: { r:
           </p>
           <p className="text-sm text-tinta-suave">{r.plan}, cuota {textoCuota[r.estadoCuota].toLowerCase()}</p>
           {r.senales.length > 0 && <p className="mt-1">{r.senales[0].texto}</p>}
+          {r.escenarios.length > 0 && (
+            <p className="mt-1 text-sm text-tinta-suave">
+              {r.escenarios.at(-1)!.texto}, su riesgo bajaría de <span className="font-bold text-tinta">{r.score}</span> a{" "}
+              <span className="font-bold text-tinta">{r.escenarios.at(-1)!.score}</span>.
+            </p>
+          )}
           {r.nivel === "sin_datos" && <p className="mt-1 text-tinta-suave">Aún no hay historial suficiente para saber qué es lo habitual en este socio.</p>}
         </div>
         <span className={`marcador shrink-0 text-6xl ${e.cifra}`} aria-label={`Riesgo ${r.score} de 100`}>{r.score}</span>
@@ -396,6 +402,20 @@ function FilaSocio({ r, abierto, recien, onAbrir, onEnviado, onPlantilla }: { r:
             <ul className="mb-3 space-y-0.5 text-sm text-hormigon">
               {r.senales.map((s) => <li key={s.id}><span className="marcador-fino mr-2 text-xl text-naranja">+{s.puntos}</span>{s.texto}</li>)}
             </ul>
+          )}
+          {r.escenarios.length > 1 && (
+            <div className="mb-3">
+              <p className="text-sm font-bold">Qué cambia si responde</p>
+              <ul className="mt-1 space-y-0.5 text-sm text-hormigon">
+                {r.escenarios.map((x) => (
+                  <li key={x.id}>
+                    {x.texto}: <span className="marcador-fino text-xl text-hormigon-claro">{r.score}</span>
+                    <span aria-hidden> → </span><span className="sr-only"> pasa a </span>
+                    <span className="marcador-fino text-xl text-acceso">{x.score}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           <p className="max-w-prose border-l-4 border-naranja bg-asfalto-claro p-3">{r.mensaje.texto}</p>
           <div className="mt-3 flex flex-wrap gap-2">

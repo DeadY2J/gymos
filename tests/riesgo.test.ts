@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { evaluarSocio, radarDeBajas } from "@/gimnasio/riesgo";
+import { escenarios, evaluarSocio, radarDeBajas } from "@/gimnasio/riesgo";
+import { planes } from "@/gimnasio/config";
+import { esNeutro } from "@/gimnasio/neutro";
 import { HOY, socio, visitas } from "./ayudas";
 
 describe("Radar de bajas", () => {
@@ -80,5 +82,47 @@ describe("Radar de bajas", () => {
       ["fuga", visitas("2026-06-02", "2026-11-03", 2)],
     ]);
     expect(radarDeBajas(socios, mapa, HOY).map((e) => e.socioId)).toEqual(["fuga", "nuevo", "constante"]);
+  });
+});
+
+describe("Antes y después del radar de bajas", () => {
+  const plan = planes.find((p) => p.id === "mensual") ?? planes[0];
+
+  it("un socio sin riesgo no tiene escenarios", () => {
+    expect(escenarios(socio(), visitas("2026-06-02", "2026-11-26", 2), HOY, plan)).toEqual([]);
+  });
+
+  it("si dejó de venir, volver hoy quita la ausencia y baja el riesgo con el mismo motor", () => {
+    const dias = visitas("2026-06-02", "2026-11-03", 2);
+    const antes = evaluarSocio(socio(), dias, HOY);
+    const [vuelve, ...resto] = escenarios(socio(), dias, HOY, plan);
+    expect(resto).toEqual([]); // la cuota está al día: no se propone renovar
+    expect(vuelve.id).toBe("vuelve");
+    expect(vuelve.quita).toContain("ausencia");
+    expect(vuelve.score).toBeLessThan(antes.score);
+    expect(vuelve.score).toBe(evaluarSocio(socio(), [...dias, HOY], HOY).score);
+  });
+
+  it("con la cuota vencida y sin venir, propone volver, renovar y las dos cosas", () => {
+    const s = socio({ vencimiento: "2026-11-10" });
+    const dias = visitas("2026-06-02", "2026-11-03", 2);
+    const antes = evaluarSocio(s, dias, HOY);
+    const es = escenarios(s, dias, HOY, plan);
+    expect(es.map((e) => e.id)).toEqual(["vuelve", "renueva", "vuelve_y_renueva"]);
+    expect(es.find((e) => e.id === "renueva")!.quita).toEqual(["cuota_vencida"]);
+    const ambas = es.find((e) => e.id === "vuelve_y_renueva")!;
+    for (const e of es) expect(e.score).toBeLessThan(antes.score);
+    expect(ambas.score).toBeLessThanOrEqual(Math.min(...es.map((e) => e.score)));
+  });
+
+  it("sin historial suficiente no inventa escenarios", () => {
+    const s = socio({ alta: "2026-11-20" });
+    expect(evaluarSocio(s, ["2026-11-21"], HOY).nivel).toBe("sin_datos");
+    expect(escenarios(s, ["2026-11-21"], HOY, plan)).toEqual([]);
+  });
+
+  it("los textos están en español neutro", () => {
+    const s = socio({ vencimiento: "2026-11-10" });
+    for (const e of escenarios(s, visitas("2026-06-02", "2026-11-03", 2), HOY, plan)) expect(esNeutro(e.texto)).toBe(true);
   });
 });
