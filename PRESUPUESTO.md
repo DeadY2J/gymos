@@ -26,16 +26,19 @@ Las tarifas quedan sin rellenar a propósito.
 
 ## 2. Mantenimiento mensual
 
-[CUOTA_MENSUAL_USD] USD al mes. Incluye: alojamiento gestionado, actualizaciones de seguridad, copias de seguridad,
+[CUOTA_MENSUAL_USD] USD al mes. Incluye: alojamiento, base de datos, actualizaciones de seguridad, copias de seguridad,
 cambios menores de configuración (planes, precios, horarios) y soporte por WhatsApp en horario laboral.
 No incluye funciones nuevas: se presupuestan aparte.
+
+Alojamiento y base de datos, incluidos en la cuota:
+- Alojamiento: plan de pago apto para uso comercial (Vercel Pro, desde 20 USD al mes, o alternativa equivalente).
+- Base de datos: según la tarifa vigente del proveedor.
 
 ## 3. Costes de terceros (los paga el cliente, según la tarifa vigente de cada proveedor)
 
 - Mercado Pago: comisión por cobro.
 - WhatsApp Cloud API (Meta): cobro por conversación según país y tipo de plantilla.
 - IA para rutinas (opcional): consumo por uso; sin clave, las rutinas usan plantillas sin coste.
-- Supabase y Vercel: planes gratuitos al principio; de pago si crece el volumen.
 
 ## Condiciones
 
